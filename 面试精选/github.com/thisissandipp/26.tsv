@@ -1,0 +1,104 @@
+#separator:tab
+#html:true
+Dart中什么是Mixin？如何定义和使用基本的Mixin？	"<pre><code class=""language-dart"">// Mixin定义：使用mixin关键字而不是class
+mixin GreetingsMixin {
+  String greeting = 'Hello people'; // 属性
+  
+  // 方法
+  void introduce() {
+    print('$greeting, I am Sandip.');
+  }
+}
+
+// 使用Mixin：用with关键字
+class Something extends MyClass with GreetingsMixin {
+  // 可以直接使用mixin中的属性和方法
+}
+
+// 使用示例
+void main() {
+  Something obj = Something();
+  obj.introduce(); // 输出: Hello people, I am Sandip.
+}</code></pre>"
+Dart中如何在一个类中使用多个Mixin？	"<pre><code class=""language-dart"">// 定义多个Mixin
+mixin LoggerMixin {
+  void log(String message) {
+    print('[LOG] $message');
+  }
+}
+
+mixin TimestampMixin {
+  String get timestamp => DateTime.now().toString();
+}
+
+mixin GreetingsMixin {
+  String greeting = 'Hi everyone';
+  void introduce() => print(greeting);
+}
+
+// 使用多个Mixin（用逗号分隔）
+class SomethingElse extends MyAnotherClass 
+    with GreetingsMixin, LoggerMixin, TimestampMixin {
+  
+  void doSomething() {
+    log('Starting operation at $timestamp'); // 使用多个mixin功能
+    introduce();
+  }
+}</code></pre>"
+Dart中如何使用on关键字限制Mixin的使用范围？	"<pre><code class=""language-dart"">// 定义基类
+class SocialMedia {
+  String platform = 'Unknown';
+}
+
+// 限制性Mixin：只能用于SocialMedia类及其子类
+mixin SocialMediaGreetings on SocialMedia {
+  String greeting = 'Hello people';
+  
+  void introduce() {
+    print('$greeting, I am Sandip on $platform.'); // 可以访问基类属性
+  }
+}
+
+// 正确使用：Twitter继承了SocialMedia
+class Twitter extends SocialMedia with SocialMediaGreetings {
+  Twitter() {
+    platform = 'Twitter';
+    greeting = 'Hello Tweetle'; // 可以重写mixin属性
+  }
+}
+
+// 错误使用：普通类无法使用此mixin
+// class RegularClass with SocialMediaGreetings {} // 编译错误</code></pre>"
+Dart中Mixin相比继承有什么优势？请举例说明	"<pre><code class=""language-dart"">// 继承的限制：单一继承
+class Animal {
+  void breathe() => print('Breathing');
+}
+
+class Bird extends Animal {
+  void fly() => print('Flying');
+}
+
+// Mixin的优势：多功能组合
+mixin Flyable {
+  void fly() => print('Can fly');
+}
+
+mixin Swimmable {
+  void swim() => print('Can swim');
+}
+
+mixin Walkable {
+  void walk() => print('Can walk');
+}
+
+// 灵活组合多种能力
+class Duck extends Animal with Flyable, Swimmable, Walkable {
+  // Duck既能飞、又能游泳、还能走路
+}
+
+class Fish extends Animal with Swimmable {
+  // Fish只能游泳
+}
+
+// 优势：代码复用、功能组合、避免继承层次复杂化</code></pre>"
+Dart中Mixin的最佳实践和注意事项有哪些？	"Dart Mixin最佳实践：<br>1. **功能单一原则**：每个mixin专注于单一功能，便于复用和维护<br>2. **命名规范**：通常以功能名称+Mixin结尾，如LoggerMixin、ValidatorMixin<br>3. **合理使用on限制**：当mixin依赖特定基类时使用on关键字<br>4. **避免状态冲突**：多个mixin有同名属性时，后面的会覆盖前面的<br>5. **线性化顺序**：mixin的应用顺序很重要，从左到右依次应用<br>6. **无构造函数**：mixin不能有构造函数，只能有工厂构造函数<br>7. **适用场景**：横切关注点（日志、缓存）、功能增强、代码复用"

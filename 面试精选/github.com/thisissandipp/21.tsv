@@ -1,0 +1,108 @@
+#separator:tab
+#html:true
+Flutter中什么是Sliver？	"<pre><code class=""language-dart"">// Sliver是可滚动区域的一部分，可定义特殊滚动行为
+CustomScrollView(
+  slivers: [
+    SliverAppBar(
+      title: Text('可折叠头部'),
+      floating: true, // 弹性滚动效果
+    ),
+    SliverList(
+      delegate: SliverChildBuilderDelegate(
+        (context, index) => ListTile(
+          title: Text('项目 $index'),
+        ),
+        childCount: 100,
+      ),
+    ),
+  ],
+)</code></pre>"
+Flutter中如何使用SliverGrid创建网格布局？	"<pre><code class=""language-dart"">CustomScrollView(
+  slivers: [
+    SliverGrid(
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2, // 2列网格
+        crossAxisSpacing: 10,
+        mainAxisSpacing: 10,
+      ),
+      delegate: SliverChildBuilderDelegate(
+        (context, index) => Container(
+          color: Colors.blue,
+          child: Center(
+            child: Text('网格 $index'),
+          ),
+        ),
+        childCount: 20, // 20个网格项
+      ),
+    ),
+  ],
+)</code></pre>"
+Flutter中Sliver相比ListView的性能优势是什么？	"<pre><code class=""language-dart"">// Sliver优势：懒加载渲染，只渲染可见区域
+CustomScrollView(
+  slivers: [
+    // 只渲染屏幕可见部分，内存效率更高
+    SliverList(
+      delegate: SliverChildBuilderDelegate(
+        (context, index) {
+          print('渲染项目: $index'); // 只有可见时才执行
+          return ListTile(title: Text('项目 $index'));
+        },
+        childCount: 10000, // 大量数据也能高效处理
+      ),
+    ),
+  ],
+)
+
+// 对比：ListView会预加载更多项目
+ListView.builder(
+  itemCount: 10000,
+  itemBuilder: (context, index) {
+    // 可能预加载屏幕外的项目
+    return ListTile(title: Text('项目 $index'));
+  },
+)</code></pre>"
+Flutter中如何使用SliverToBoxAdapter包装普通Widget？	"<pre><code class=""language-dart"">CustomScrollView(
+  slivers: [
+    SliverToBoxAdapter(
+      child: Container(
+        height: 200,
+        color: Colors.red,
+        child: Center(
+          child: Text(
+            '这是一个普通Widget\n被包装成Sliver',
+            style: TextStyle(color: Colors.white),
+          ),
+        ),
+      ),
+    ),
+    SliverList(
+      delegate: SliverChildBuilderDelegate(
+        (context, index) => ListTile(
+          title: Text('列表项 $index'),
+        ),
+        childCount: 50,
+      ),
+    ),
+  ],
+)</code></pre>"
+Flutter中如何创建可折叠的SliverAppBar？	"<pre><code class=""language-dart"">CustomScrollView(
+  slivers: [
+    SliverAppBar(
+      expandedHeight: 200, // 展开高度
+      floating: true, // 向下滚动时立即显示
+      pinned: true, // 固定在顶部
+      flexibleSpace: FlexibleSpaceBar(
+        title: Text('可折叠标题'),
+        background: Image.network(
+          'https://example.com/image.jpg',
+          fit: BoxFit.cover,
+        ),
+      ),
+    ),
+    SliverFillRemaining(
+      child: Center(
+        child: Text('页面内容'),
+      ),
+    ),
+  ],
+)</code></pre>"

@@ -1,0 +1,92 @@
+#separator:tab
+#html:true
+Dart中Extension Method的基本语法是什么？	"<pre><code class=""language-dart"">// Extension Method基本语法
+extension StringExtension on String {
+  // 为String类型添加新方法
+  String capitilizeWord() {
+    return this.split(' ').map((word) => 
+      word[0].toUpperCase() + word.substring(1).toLowerCase()
+    ).join(' ');
+  }
+}
+
+// 使用示例
+String myString = 'welcome to the flutter world!!!';
+print(myString.capitilizeWord()); // Welcome To The Flutter World!!!</code></pre>"
+Dart中如何为Widget创建Extension Method？	"<pre><code class=""language-dart"">// 为Widget添加扩展方法
+extension WidgetExtension on Widget {
+  Widget addPadding([double padding = 8.0]) {
+    return Padding(
+      padding: EdgeInsets.all(padding),
+      child: this, // this指向当前Widget
+    );
+  }
+}
+
+// 使用示例
+Text('Hello World').addPadding(); // 默认8.0边距
+Text('Custom Padding').addPadding(16.0); // 自定义16.0边距</code></pre>"
+Dart中Extension Method相比普通方法的优势是什么？	"<pre><code class=""language-dart"">// 传统方式：需要创建工具类
+class StringUtils {
+  static String capitalize(String str) {
+    return str.split(' ').map((word) => 
+      word[0].toUpperCase() + word.substring(1)
+    ).join(' ');
+  }
+}
+
+// Extension方式：直接扩展类型
+extension StringExtension on String {
+  String capitalize() {
+    return this.split(' ').map((word) => 
+      word[0].toUpperCase() + word.substring(1)
+    ).join(' ');
+  }
+}
+
+// 使用对比
+StringUtils.capitalize(myString); // 传统方式
+myString.capitalize(); // Extension方式，更简洁</code></pre>"
+Dart中如何为List创建Extension Method？	"<pre><code class=""language-dart"">// 为List添加扩展方法
+extension ListExtension<T> on List<T> {
+  // 安全获取元素，避免越界
+  T? safeGet(int index) {
+    if (index >= 0 && index < this.length) {
+      return this[index];
+    }
+    return null;
+  }
+  
+  // 获取随机元素
+  T? randomElement() {
+    if (this.isEmpty) return null;
+    final random = Random();
+    return this[random.nextInt(this.length)];
+  }
+}
+
+// 使用示例
+List<String> names = ['Alice', 'Bob', 'Charlie'];
+print(names.safeGet(5)); // null，不会抛出异常
+print(names.randomElement()); // 随机返回一个名字</code></pre>"
+Dart中Extension Method可以添加哪些成员？	"<pre><code class=""language-dart"">// Extension可以添加方法、getter、setter
+extension NumberExtension on int {
+  // 添加方法
+  bool get isEven => this % 2 == 0;
+  bool get isOdd => this % 2 != 0;
+  
+  // 添加方法
+  int factorial() {
+    if (this <= 1) return 1;
+    return this * (this - 1).factorial();
+  }
+  
+  // 添加操作符重载
+  int operator +(int other) => this + other;
+}
+
+// 使用示例
+int number = 5;
+print(number.isEven); // false
+print(number.isOdd); // true
+print(number.factorial()); // 120</code></pre>"

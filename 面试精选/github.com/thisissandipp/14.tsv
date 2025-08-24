@@ -1,0 +1,42 @@
+#separator:tab
+#html:true
+Flutter中WidgetsApp和MaterialApp的区别？	"<pre><code class=""language-dart"">// WidgetsApp - 基础应用组件
+WidgetsApp(
+  title: 'My App',
+  color: Colors.blue,
+  home: MyWidget(),
+);
+
+// MaterialApp - Material Design应用组件
+MaterialApp(
+  title: 'My App',
+  theme: ThemeData(primarySwatch: Colors.blue),
+  home: Scaffold(body: MyWidget()),
+);
+
+// 区别：MaterialApp基于WidgetsApp，提供Material Design支持"
+MaterialApp相比WidgetsApp提供了哪些额外功能？	"<pre><code class=""language-dart"">MaterialApp(
+  // 主题支持
+  theme: ThemeData(primarySwatch: Colors.blue),
+  darkTheme: ThemeData.dark(),
+  
+  // Material Design组件
+  home: Scaffold(
+    appBar: AppBar(title: Text('Title')),
+    floatingActionButton: FloatingActionButton(),
+  ),
+  
+  // 本地化支持
+  locale: Locale('zh', 'CN'),
+);"
+Flutter还有哪些应用组件？	"<pre><code class=""language-dart"">// 1. WidgetsApp - 基础应用
+WidgetsApp(color: Colors.blue, home: MyWidget());
+
+// 2. MaterialApp - Material Design
+MaterialApp(theme: ThemeData(), home: Scaffold());
+
+// 3. CupertinoApp - iOS风格
+CupertinoApp(home: CupertinoPageScaffold());
+
+// 自定义应用组件也可基于WidgetsApp构建"
+Flutter应用组件的选择原则？	"• WidgetsApp：需要完全自定义UI风格<br>• MaterialApp：使用Material Design风格<br>• CupertinoApp：使用iOS风格设计<br>• 大多数情况下使用MaterialApp<br>• 跨平台一致性选MaterialApp，平台特定选对应App"

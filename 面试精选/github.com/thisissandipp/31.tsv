@@ -1,0 +1,93 @@
+#separator:tab
+#html:true
+Dart中如何定义和使用async函数？	"<pre><code class=""language-dart"">// 定义async函数
+Future<String> fetchData() async {
+  // 模拟网络请求延迟
+  await Future.delayed(Duration(seconds: 2));
+  return 'Data loaded';
+}
+
+// 使用async函数
+void main() async {
+  print('开始加载数据...');
+  String result = await fetchData();
+  print(result); // 输出: Data loaded
+}</code></pre>"
+Dart中Future对象有哪些常用方法？	"<pre><code class=""language-dart"">void main() {
+  // 创建Future
+  Future<String> future = Future.delayed(
+    Duration(seconds: 1), 
+    () => 'Hello Future'
+  );
+  
+  // then方法处理结果
+  future.then((value) => print(value));
+  
+  // catchError处理错误
+  future.catchError((error) => print('Error: $error'));
+  
+  // whenComplete无论成功失败都执行
+  future.whenComplete(() => print('完成'));
+}</code></pre>"
+如何在Dart中处理多个并发的异步操作？	"<pre><code class=""language-dart"">Future<void> handleMultipleAsync() async {
+  // 并发执行多个异步操作
+  List<Future<String>> futures = [
+    fetchUserData(),
+    fetchUserPosts(),
+    fetchUserSettings()
+  ];
+  
+  // 等待所有操作完成
+  List<String> results = await Future.wait(futures);
+  
+  print('用户数据: ${results[0]}');
+  print('用户帖子: ${results[1]}');
+  print('用户设置: ${results[2]}');
+}
+
+// 模拟异步函数
+Future<String> fetchUserData() async {
+  await Future.delayed(Duration(seconds: 1));
+  return '用户信息';
+}
+
+Future<String> fetchUserPosts() async {
+  await Future.delayed(Duration(seconds: 2));
+  return '用户帖子列表';
+}
+
+Future<String> fetchUserSettings() async {
+  await Future.delayed(Duration(seconds: 1));
+  return '用户设置';
+}</code></pre>"
+Dart中如何正确处理异步操作中的异常？	"<pre><code class=""language-dart"">Future<void> handleAsyncErrors() async {
+  try {
+    // 可能抛出异常的异步操作
+    String result = await riskyAsyncOperation();
+    print('成功: $result');
+  } catch (e) {
+    // 捕获并处理异常
+    print('捕获到异常: $e');
+  } finally {
+    // 无论成功失败都会执行
+    print('清理资源');
+  }
+}
+
+// 使用Future的错误处理方法
+void handleErrorsWithFuture() {
+  riskyAsyncOperation()
+    .then((result) => print('成功: $result'))
+    .catchError((error) => print('错误: $error'))
+    .whenComplete(() => print('操作完成'));
+}
+
+Future<String> riskyAsyncOperation() async {
+  await Future.delayed(Duration(seconds: 1));
+  // 模拟可能的异常
+  if (DateTime.now().millisecond % 2 == 0) {
+    throw Exception('随机异常');
+  }
+  return '操作成功';
+}</code></pre>"
+Dart中async/await相比传统回调有什么优势？	"async/await的主要优势：<br>1. **代码可读性**：异步代码看起来像同步代码，更易理解<br>2. **避免回调地狱**：消除深层嵌套的回调函数<br>3. **错误处理**：可以使用try-catch统一处理异常<br>4. **调试友好**：调试器能更好地跟踪异步调用栈<br>5. **代码维护**：减少代码复杂度，提高可维护性<br>6. **类型安全**：编译时能更好地检查类型错误"

@@ -1,0 +1,78 @@
+#separator:tab
+#html:true
+Flutter中Expanded和Flexible的基本区别是什么？	"<pre><code class=""language-dart"">// Flexible: 只占用所需空间
+Flexible(
+  child: Container(
+    color: Colors.blue,
+    child: Text('我只占所需空间'),
+  ),
+)
+
+// Expanded: 占用所有可用空间
+Expanded(
+  child: Container(
+    color: Colors.red,
+    child: Text('我占满剩余空间'),
+  ),
+)</code></pre>"
+Flutter中如何实现两个组件平分剩余空间？	"<pre><code class=""language-dart"">Row(
+  children: [
+    Expanded(
+      child: Container(
+        color: Colors.red,
+        child: Text('组件1'),
+      ),
+    ),
+    Expanded(
+      child: Container(
+        color: Colors.blue,
+        child: Text('组件2'),
+      ),
+    ),
+  ],
+)</code></pre>"
+Flutter中Expanded的实现原理是什么？	"<pre><code class=""language-dart"">// Expanded是Flexible的简化版
+// 等价关系：
+Expanded(
+  child: widget,
+)
+// 相当于
+Flexible(
+  fit: FlexFit.tight, // 强制占满空间
+  child: widget,
+)</code></pre>"
+Flutter中如何控制Expanded组件的权重分配？	"<pre><code class=""language-dart"">Row(
+  children: [
+    Expanded(
+      flex: 2, // 占2份
+      child: Container(
+        color: Colors.red,
+        child: Text('2份空间'),
+      ),
+    ),
+    Expanded(
+      flex: 1, // 占1份
+      child: Container(
+        color: Colors.blue,
+        child: Text('1份空间'),
+      ),
+    ),
+  ],
+)</code></pre>"
+Flutter中什么时候使用Flexible而不是Expanded？	"<pre><code class=""language-dart"">// 当希望组件自适应内容大小时使用Flexible
+Row(
+  children: [
+    Flexible(
+      child: Container(
+        color: Colors.green,
+        child: Text('短文本'), // 只占实际需要的空间
+      ),
+    ),
+    Flexible(
+      child: Container(
+        color: Colors.orange,
+        child: Text('这是一段很长的文本内容'),
+      ),
+    ),
+  ],
+)</code></pre>"

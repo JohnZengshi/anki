@@ -1,0 +1,92 @@
+#separator:tab
+#html:true
+Dart中什么是Sound Null Safety？它的核心作用是什么？	"<pre><code class=""language-dart"">// Sound Null Safety 核心概念
+// 1. 类型默认非空
+String name = 'John'; // 非空类型
+String? nullableName = null; // 可空类型
+
+// 2. 编译时检查
+void main() {
+  String nonNull = 'Hello';
+  String? nullable = null;
+  
+  // 编译错误：不能将null赋值给非空类型
+  // nonNull = null; // Error!
+  
+  // 正确：可空类型可以为null
+  nullable = null; // OK
+  
+  print('Sound Null Safety防止运行时空指针异常');
+}</code></pre>"
+Dart中如何安全地处理可空类型？请展示空值检查的几种方式	"<pre><code class=""language-dart"">void handleNullableString(String? text) {
+  // 1. 空值检查操作符 ?.
+  print(text?.length); // 安全调用
+  
+  // 2. 空值合并操作符 ??
+  String result = text ?? 'default value';
+  
+  // 3. 条件检查
+  if (text != null) {
+    print(text.length); // 类型提升为非空
+  }
+  
+  // 4. 断言操作符 ! (确定不为空时使用)
+  // String definitelyNotNull = text!; // 谨慎使用
+  
+  // 5. 空值检查赋值 ??=
+  text ??= 'fallback'; // 仅在为null时赋值
+}</code></pre>"
+Dart中late关键字的作用是什么？如何正确使用？	"<pre><code class=""language-dart"">class UserProfile {
+  // late: 延迟初始化非空变量
+  late String username;
+  late final String userId;
+  
+  // 构造函数中初始化
+  UserProfile() {
+    _initializeUser();
+  }
+  
+  void _initializeUser() {
+    // 延迟初始化
+    username = 'john_doe';
+    userId = 'user_123'; // final只能赋值一次
+  }
+  
+  // late变量在首次访问时必须已初始化
+  void printInfo() {
+    print('User: $username, ID: $userId');
+  }
+}
+
+// 使用场景：顶级变量延迟初始化
+late String globalConfig;
+
+void main() {
+  globalConfig = 'production';
+  print(globalConfig);
+}</code></pre>"
+Dart中如何将可空类型转换为非空类型？	"<pre><code class=""language-dart"">void convertNullableToNonNull() {
+  String? nullableText = 'Hello World';
+  
+  // 方法1: 空值检查后类型提升
+  if (nullableText != null) {
+    String nonNull1 = nullableText; // 自动类型提升
+    print(nonNull1.length);
+  }
+  
+  // 方法2: 使用断言操作符 !
+  String nonNull2 = nullableText!; // 确定不为null时使用
+  
+  // 方法3: 提供默认值
+  String nonNull3 = nullableText ?? 'default';
+  
+  // 方法4: 使用扩展方法
+  String nonNull4 = nullableText.orEmpty();
+}
+
+// 扩展方法示例
+extension StringExtension on String? {
+  String orEmpty() => this ?? '';
+  bool get isNullOrEmpty => this?.isEmpty ?? true;
+}</code></pre>"
+Dart中Sound Null Safety相比传统空值处理有什么优势？	"Sound Null Safety的主要优势：<br>1. **编译时安全**：在编译阶段就能发现潜在的空指针异常<br>2. **性能优化**：编译器可以进行更好的优化，减少运行时检查<br>3. **代码可读性**：类型系统明确表达了变量是否可为空<br>4. **开发效率**：IDE能提供更准确的代码提示和错误检查<br>5. **运行时稳定性**：大幅减少NullPointerException的发生<br>6. **渐进式迁移**：可以逐步将现有代码迁移到null safety"

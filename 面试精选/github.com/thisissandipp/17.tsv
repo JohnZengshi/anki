@@ -1,0 +1,38 @@
+#separator:tab
+#html:true
+Flutter中如何为Widget添加Key保持状态？	"<pre><code class=""language-dart"">// 构造函数添加Key参数
+class MyWidget extends StatefulWidget {
+  const MyWidget({Key? key}) : super(key: key);
+}
+
+// 使用时指定Key
+MyWidget(key: ValueKey('unique_id'))"
+Flutter动态列表如何用Key避免状态混乱？	"<pre><code class=""language-dart"">ListView.builder(
+  itemBuilder: (context, index) {
+    return ListTile(
+      key: ValueKey(items[index]), // 关键：为每项设置唯一Key
+      title: Text(items[index]),
+    );
+  },
+)"
+Flutter常用Key类型有哪些？	"<pre><code class=""language-dart"">// 基于值的Key
+ValueKey('string_value')
+ValueKey(123)
+
+// 基于对象的Key
+ObjectKey(myObject)
+
+// 唯一Key
+UniqueKey()
+
+// 全局Key
+GlobalKey<FormState>()"
+GlobalKey如何访问子组件状态？	"<pre><code class=""language-dart"">final GlobalKey<_ChildState> childKey = GlobalKey();
+
+// 子组件
+ChildWidget(key: childKey)
+
+// 父组件调用子组件方法
+childKey.currentState?.updateData();"
+Flutter什么时候不需要Key？	"• 静态列表（内容和顺序固定）<br>• 单个widget<br>• StatelessWidget简单布局<br>• 不涉及状态保持的场景"
+Key的工作原理？	"• Flutter比较widget的runtimeType和key<br>• 相同则复用Element，不同则重建<br>• Key帮助diff算法正确匹配widget和Element<br>• 保持widget移动时的状态对应关系"

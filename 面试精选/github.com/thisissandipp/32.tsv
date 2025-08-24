@@ -1,0 +1,184 @@
+#separator:tab
+#html:true
+Flutter中如何使用resizeToAvoidBottomInset避免键盘遮挡输入框？	"<pre><code class=""language-dart"">class LoginPage extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      // 设置为true，键盘弹出时自动调整布局
+      resizeToAvoidBottomInset: true,
+      appBar: AppBar(title: Text('登录')),
+      body: Padding(
+        padding: EdgeInsets.all(16.0),
+        child: Column(
+          children: [
+            // 用户名输入框
+            TextField(
+              decoration: InputDecoration(
+                labelText: '用户名',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            SizedBox(height: 16),
+            // 密码输入框
+            TextField(
+              obscureText: true,
+              decoration: InputDecoration(
+                labelText: '密码',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            SizedBox(height: 20),
+            ElevatedButton(
+              onPressed: () {},
+              child: Text('登录'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}</code></pre>"
+Flutter中什么情况下应该将resizeToAvoidBottomInset设置为false？	"<pre><code class=""language-dart"">class ImageGalleryPage extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      // 设置为false，避免不必要的布局调整
+      resizeToAvoidBottomInset: false,
+      appBar: AppBar(title: Text('图片画廊')),
+      body: GridView.builder(
+        // 只读内容，不需要用户输入
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,
+          crossAxisSpacing: 8,
+          mainAxisSpacing: 8,
+        ),
+        itemCount: 20,
+        itemBuilder: (context, index) {
+          return Container(
+            decoration: BoxDecoration(
+              color: Colors.grey[300],
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Center(
+              child: Text('图片 ${index + 1}'),
+            ),
+          );
+        },
+      ),
+      // 浮动按钮不受键盘影响
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {},
+        child: Icon(Icons.add),
+      ),
+    );
+  }
+}</code></pre>"
+Flutter中如何结合SingleChildScrollView处理复杂的键盘遮挡问题？	"<pre><code class=""language-dart"">class ComplexFormPage extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      resizeToAvoidBottomInset: true,
+      appBar: AppBar(title: Text('复杂表单')),
+      body: SingleChildScrollView(
+        // 允许页面滚动，配合resizeToAvoidBottomInset使用
+        padding: EdgeInsets.all(16.0),
+        child: Column(
+          children: [
+            // 顶部说明文字
+            Container(
+              height: 200,
+              child: Center(
+                child: Text(
+                  '请填写以下信息',
+                  style: TextStyle(fontSize: 18),
+                ),
+              ),
+            ),
+            // 多个输入框
+            ...List.generate(5, (index) => Padding(
+              padding: EdgeInsets.only(bottom: 16),
+              child: TextField(
+                decoration: InputDecoration(
+                  labelText: '输入框 ${index + 1}',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+            )),
+            // 底部按钮
+            SizedBox(height: 20),
+            ElevatedButton(
+              onPressed: () {},
+              child: Text('提交'),
+            ),
+            // 额外的底部空间
+            SizedBox(height: 50),
+          ],
+        ),
+      ),
+    );
+  }
+}</code></pre>"
+Flutter中如何手动检测键盘高度并自定义布局调整？	"<pre><code class=""language-dart"">class CustomKeyboardHandlingPage extends StatefulWidget {
+  @override
+  _CustomKeyboardHandlingPageState createState() => _CustomKeyboardHandlingPageState();
+}
+
+class _CustomKeyboardHandlingPageState extends State<CustomKeyboardHandlingPage> {
+  @override
+  Widget build(BuildContext context) {
+    // 获取键盘高度
+    final keyboardHeight = MediaQuery.of(context).viewInsets.bottom;
+    
+    return Scaffold(
+      // 禁用自动调整，手动处理
+      resizeToAvoidBottomInset: false,
+      appBar: AppBar(title: Text('自定义键盘处理')),
+      body: Stack(
+        children: [
+          // 主要内容
+          Positioned.fill(
+            child: Padding(
+              padding: EdgeInsets.all(16.0),
+              child: Column(
+                children: [
+                  Expanded(
+                    child: Center(
+                      child: Text('主要内容区域'),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          // 底部输入区域，根据键盘高度调整位置
+          Positioned(
+            left: 16,
+            right: 16,
+            bottom: keyboardHeight + 16, // 键盘高度 + 边距
+            child: Container(
+              padding: EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(8),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black26,
+                    blurRadius: 4,
+                    offset: Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: TextField(
+                decoration: InputDecoration(
+                  hintText: '输入消息...',
+                  border: InputBorder.none,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}</code></pre>"
+Flutter中resizeToAvoidBottomInset的作用和使用场景是什么？	"resizeToAvoidBottomInset的作用和使用场景：<br>1. **基本作用**：控制Scaffold的body是否在键盘弹出时自动调整大小<br>2. **适用场景**：包含表单输入、聊天界面、登录注册等需要用户输入的页面<br>3. **设置为true**：键盘弹出时自动缩小body区域，确保输入框可见<br>4. **设置为false**：键盘弹出时不调整布局，适用于只读内容或自定义处理<br>5. **性能考虑**：避免不必要的布局重建，提升用户体验<br>6. **配合使用**：常与SingleChildScrollView、ListView等滚动组件结合使用"
