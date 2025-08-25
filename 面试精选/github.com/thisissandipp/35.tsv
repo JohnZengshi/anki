@@ -1,0 +1,53 @@
+#separator:tab
+#html:true
+Flutter中InheritedWidget的主要作用是什么？	"InheritedWidget是Flutter框架中用于在Widget树中向下传递数据的类，提供了在Widget之间共享数据的便捷方式，无需显式地通过每个单独的Widget传递数据"
+如何创建一个基本的InheritedWidget来传递主题数据？	"<pre><code class=""language-javascript"">// 创建自定义InheritedWidget
+class ThemeProvider extends InheritedWidget {
+  final String theme;
+  
+  ThemeProvider({
+    Key key,
+    @required this.theme, // 要传递的数据
+    @required Widget child,
+  }) : super(key: key, child: child);
+  
+  // 提供访问数据的静态方法
+  static ThemeProvider of(BuildContext context) {
+    return context.dependOnInheritedWidgetOfExactType&lt;ThemeProvider&gt;();
+  }
+  
+  // 决定何时重建依赖的Widget
+  @override
+  bool updateShouldNotify(ThemeProvider oldWidget) {
+    return theme != oldWidget.theme;
+  }
+}</code></pre>"
+如何在应用根部使用InheritedWidget包装整个应用？	"<pre><code class=""language-javascript"">// 在应用根部包装InheritedWidget
+class MyApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return ThemeProvider(
+      theme: ""dark"", // 传递主题数据
+      child: MaterialApp(
+        home: HomePage(), // 子Widget可以访问theme数据
+      ),
+    );
+  }
+}</code></pre>"
+后代Widget如何访问InheritedWidget中的数据？	"<pre><code class=""language-javascript"">// 在后代Widget中访问InheritedWidget数据
+class HomePage extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    // 通过context访问InheritedWidget数据
+    final themeProvider = ThemeProvider.of(context);
+    
+    return Scaffold(
+      body: Text(
+        ""当前主题: ${themeProvider.theme}"", // 使用传递的数据
+        style: TextStyle(fontSize: 18),
+      ),
+    );
+  }
+}</code></pre>"
+InheritedWidget中updateShouldNotify方法的作用	"updateShouldNotify方法用于：<br>1. **性能优化**：决定何时重建依赖的Widget<br>2. **数据比较**：比较新旧数据是否发生变化<br>3. **避免不必要的重建**：只有数据真正改变时才触发重建<br>4. **返回值**：返回true时重建依赖Widget，false时不重建"
+InheritedWidget相比手动传递参数的优势	"InheritedWidget的主要优势：<br>1. **避免参数传递**：不需要通过多层Widget手动传递数据<br>2. **简化代码结构**：减少了组件间的耦合度<br>3. **提高开发效率**：后代Widget可直接访问需要的数据<br>4. **适合全局数据**：特别适合主题、语言环境等全局数据管理<br>5. **性能优化**：只有依赖数据变化的Widget才会重建"

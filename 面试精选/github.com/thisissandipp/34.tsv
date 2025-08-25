@@ -1,0 +1,70 @@
+#separator:tab
+#html:true
+Flutter中Animation的作用是什么？	"Animation是描述值随时间变化的图形表示方式，用于为组件属性（大小、颜色、位置、透明度）创建平滑的过渡效果"
+Flutter中AnimationController的核心作用	"AnimationController是Flutter动画框架的核心类，用于：<br>1. 控制动画的持续时间、方向等属性<br>2. 提供启动、停止、监控动画进度的方法<br>3. 与Tween和Curve对象结合使用定义完整动画"
+如何在Flutter中创建基本的AnimationController？	"<pre><code class=""language-javascript"">// 在State类中创建AnimationController
+class _MyAnimationState extends State&lt;MyAnimation&gt; 
+    with SingleTickerProviderStateMixin {
+  AnimationController _controller;
+  
+  @override
+  void initState() {
+    super.initState();
+    // 创建动画控制器
+    _controller = AnimationController(
+      duration: Duration(seconds: 2), // 持续时间
+      vsync: this, // 垂直同步
+    );
+  }
+}</code></pre>"
+Flutter中Tween动画补间的使用方法	"<pre><code class=""language-javascript"">// 创建Tween定义动画的起始和结束值
+Animation&lt;double&gt; _animation;
+
+void initState() {
+  super.initState();
+  _controller = AnimationController(
+    duration: Duration(seconds: 2),
+    vsync: this,
+  );
+  
+  // 定义从0到300的动画补间
+  _animation = Tween&lt;double&gt;(
+    begin: 0, 
+    end: 300
+  ).animate(_controller);
+}</code></pre>"
+如何为Flutter动画添加监听器并更新UI？	"<pre><code class=""language-javascript"">void initState() {
+  super.initState();
+  _controller = AnimationController(
+    duration: Duration(seconds: 2),
+    vsync: this,
+  );
+  
+  _animation = Tween&lt;double&gt;(begin: 0, end: 300)
+    .animate(_controller)
+    ..addListener(() {
+      // 监听动画变化，触发UI重建
+      setState(() {});
+    });
+}</code></pre>"
+Flutter动画中如何正确管理资源避免内存泄漏？	"<pre><code class=""language-javascript"">class _MyAnimationState extends State&lt;MyAnimation&gt; 
+    with SingleTickerProviderStateMixin {
+  AnimationController _controller;
+  
+  @override
+  void dispose() {
+    // 释放动画控制器资源，防止内存泄漏
+    _controller.dispose();
+    super.dispose();
+  }
+}</code></pre>"
+如何在Flutter的build方法中使用动画值？	"<pre><code class=""language-javascript"">@override
+Widget build(BuildContext context) {
+  return Container(
+    // 使用动画值动态改变容器尺寸
+    height: _animation.value,
+    width: _animation.value,
+    child: FlutterLogo(), // 子组件
+  );
+}</code></pre>"
+SingleTickerProviderStateMixin在Flutter动画中的作用	"SingleTickerProviderStateMixin为AnimationController提供Ticker，它是一个混入类，用于：<br>1. 提供垂直同步信号<br>2. 确保动画与屏幕刷新率同步<br>3. 优化动画性能"

@@ -1,0 +1,60 @@
+#separator:tab
+#html:true
+Flutter中Tree Shaking的主要作用是什么？	"Tree Shaking是现代编译器使用的优化技术，在Flutter中用于移除未使用的widgets、库和代码，从而减少应用大小并提升性能"
+模拟Flutter构建过程中Tree Shaking的工作机制	"<pre><code class=""language-javascript"">// 模拟Flutter Tree Shaking工作流程
+function flutterTreeShaking() {
+  // 1. 分析依赖关系
+  const dependencyGraph = analyzeDependencies();
+  
+  // 2. 识别使用的组件
+  const usedWidgets = findUsedWidgets(dependencyGraph);
+  
+  // 3. 标记未使用的代码
+  const unusedCode = markUnusedCode(usedWidgets);
+  
+  // 4. 从构建中移除未使用代码
+  const optimizedBuild = removeUnusedCode(unusedCode);
+  
+  // 5. 生成精简的最终应用
+  return generateFinalApp(optimizedBuild);
+}</code></pre>"
+Tree Shaking在Flutter项目构建中的具体实现步骤	"<pre><code class=""language-javascript"">// Flutter Tree Shaking具体步骤
+function buildOptimizedFlutterApp() {
+  // 步骤1: 扫描所有导入的包和组件
+  const allImports = scanAllImports();
+  
+  // 步骤2: 从main.dart开始追踪使用路径
+  const usageTrace = traceFromEntryPoint(""main.dart"");
+  
+  // 步骤3: 构建依赖图
+  const depGraph = buildDependencyGraph(usageTrace);
+  
+  // 步骤4: 标记可达代码
+  const reachableCode = markReachableCode(depGraph);
+  
+  // 步骤5: 移除不可达代码
+  const finalBundle = eliminateDeadCode(reachableCode);
+  
+  return finalBundle; // 返回优化后的应用包
+}</code></pre>"
+Flutter Tree Shaking的主要优化效果有哪些？	"Flutter Tree Shaking的主要优化效果：<br>1. **应用大小减少**：移除未使用代码，显著减小APK/IPA文件大小<br>2. **性能提升**：减少需要加载和执行的代码量<br>3. **启动速度优化**：更少的代码意味着更快的应用启动<br>4. **内存使用优化**：减少运行时的内存占用<br>5. **用户体验提升**：更小的下载包和更快的加载速度"
+如何验证Flutter应用中Tree Shaking的效果？	"<pre><code class=""language-javascript"">// 验证Tree Shaking效果的方法
+function verifyTreeShakingEffect() {
+  // 1. 构建前分析包大小
+  const beforeSize = analyzeAppSize(""debug"");
+  console.log(""Debug版本大小："", beforeSize);
+  
+  // 2. 执行Release构建（启用Tree Shaking）
+  const releaseApp = buildReleaseVersion();
+  
+  // 3. 分析优化后的包大小
+  const afterSize = analyzeAppSize(""release"");
+  console.log(""Release版本大小："", afterSize);
+  
+  // 4. 计算优化效果
+  const reduction = calculateReduction(beforeSize, afterSize);
+  console.log(""Tree Shaking减少："", reduction);
+  
+  return reduction;
+}</code></pre>"
+Tree Shaking什么时候会发挥作用？	"Tree Shaking主要在以下情况发挥作用：<br>1. **Release构建**：主要在生产模式下启用<br>2. **大型应用**：使用大量第三方库的复杂应用效果明显<br>3. **编译时优化**：在应用构建阶段自动执行<br>4. **静态分析**：能够分析静态代码依赖关系时<br>5. **未使用导入**：当项目中存在大量未使用的导入和依赖时"
