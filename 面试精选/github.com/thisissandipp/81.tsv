@@ -1,0 +1,15 @@
+#separator:tab
+#html:true
+Flutter应用部署到应用商店前需要遵守什么重要前提？	部署前需仔细阅读并遵守各平台关于内容、用户隐私和设计的指南。
+部署Flutter应用到Google Play Store的第一步是什么？	创建开发者账户：创建并设置Google Play开发者账户。
+如何为Flutter应用生成签名密钥以确保分发安全？	为应用生成签名密钥，以确保分发的安全性。
+如何配置Flutter应用的构建信息？	配置应用信息：更新build.gradle文件，配置应用包名、版本号等信息。
+构建Flutter发布包时推荐使用什么命令？	运行flutter build appbundle（推荐，生成AAB）命令。
+如何通过Play管理中心提交Flutter应用？	通过Play管理中心上传构建包，并填写所需的元数据（如应用截图、描述）。
+部署Flutter应用到App Store的第一步是什么？	创建开发者账户：注册并加入Apple Developer Program。
+如何为iOS应用配置证书和描述文件？	使用Xcode为应用创建签名证书和配置文件（Provisioning Profile）。
+如何构建iOS应用的归档文件？	运行flutter build ios，然后使用Xcode将项目归档并导出为IPA文件。
+如何提交Flutter应用到App Store审核？	通过Xcode或Transporter工具上传应用，在App Store Connect中填写元数据并提交审核。
+部署Flutter应用前必须进行什么重要步骤？	全面测试：部署前必须对应用进行充分测试。
+如何确保Flutter应用顺利通过平台审核？	遵守指南：确保应用符合平台规定，以顺利通过审核。
+Flutter应用部署到Google Play和App Store的官方指南链接是什么？	参考https://play.google.com/console/help/和https://developer.apple.com/app-store/review/guidelines/。

@@ -1,0 +1,246 @@
+#separator:tab
+#html:true
+Flutter渲染管线：什么是渲染管线的核心定义？	"Flutter渲染管线是将UI代码转换为屏幕上像素的过程，包含从声明式Widget定义到最终GPU渲染的完整流程。"
+Flutter渲染管线：渲染管线包含哪8个主要阶段？	"渲染管线包含8个主要阶段：1.UI Widgets 2.Element Tree 3.Render Tree 4.Layout Phase 5.Painting Phase 6.Compositing 7.Rasterization 8.GPU Rendering。"
+Flutter渲染管线：UI Widgets阶段的作用是什么？	"UI Widgets阶段从定义UI结构的、不可变的小部件树开始，这是渲染管线的起点。"
+Flutter渲染管线：Element Tree阶段的作用是什么？	"Element Tree阶段将小部件树转换为可变的元素树，它持有应用的状态和结构。"
+Flutter渲染管线：Render Tree阶段的作用是什么？	"Render Tree阶段由元素树构建出渲染树，它描述了每个小部件的布局和绘制信息。"
+Flutter渲染管线：Layout Phase阶段如何进行？	"<pre><code class=""language-dart"">// Layout Phase示例：自定义布局小部件
+class CustomLayoutWidget extends SingleChildRenderObjectWidget {
+  final double padding;
+  
+  const CustomLayoutWidget({
+    Key? key,
+    required this.padding,
+    required Widget child,
+  }) : super(key: key, child: child);
+  
+  @override
+  RenderObject createRenderObject(BuildContext context) {
+    return CustomLayoutRenderObject(padding: padding);
+  }
+  
+  @override
+  void updateRenderObject(
+    BuildContext context, 
+    CustomLayoutRenderObject renderObject
+  ) {
+    renderObject.padding = padding;
+  }
+}
+
+class CustomLayoutRenderObject extends RenderProxyBox {
+  double padding;
+  
+  CustomLayoutRenderObject({required this.padding});
+  
+  @override
+  void performLayout() {
+    // 1. 父部件向子部件传递约束
+    child!.layout(
+      constraints.deflate(EdgeInsets.all(padding)), // 减去padding后的约束
+      parentUsesSize: true,
+    );
+    
+    // 2. 计算自身尺寸
+    size = Size(
+      child!.size.width + padding * 2,
+      child!.size.height + padding * 2,
+    );
+    
+    // 3. 定位子部件
+    child!.offset = Offset(padding, padding);
+  }
+}
+
+// 使用示例
+CustomLayoutWidget(
+  padding: 16.0,
+  child: Container(
+    width: 100,
+    height: 50,
+    color: Colors.blue,
+    child: Center(child: Text('布局测试')),
+  ),
+)</code></pre>"
+Flutter渲染管线：Painting Phase阶段如何工作？	"<pre><code class=""language-dart"">// Painting Phase示例：自定义绘制小部件
+class CustomPainterWidget extends SingleChildRenderObjectWidget {
+  final Color borderColor;
+  
+  const CustomPainterWidget({
+    Key? key,
+    required this.borderColor,
+    required Widget child,
+  }) : super(key: key, child: child);
+  
+  @override
+  RenderObject createRenderObject(BuildContext context) {
+    return CustomPainterRenderObject(borderColor: borderColor);
+  }
+  
+  @override
+  void updateRenderObject(
+    BuildContext context, 
+    CustomPainterRenderObject renderObject
+  ) {
+    renderObject.borderColor = borderColor;
+  }
+}
+
+class CustomPainterRenderObject extends RenderProxyBox {
+  Color borderColor;
+  
+  CustomPainterRenderObject({required this.borderColor});
+  
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    // 1. 绘制子部件
+    super.paint(context, offset);
+    
+    // 2. 绘制自定义边框
+    final Paint paint = Paint()
+      ..color = borderColor
+      ..strokeWidth = 2.0
+      ..style = PaintingStyle.stroke;
+    
+    final Rect rect = offset & size;
+    context.canvas.drawRect(rect.deflate(1.0), paint);
+    
+    // 3. 绘制阴影效果
+    final shadowPaint = Paint()
+      ..color = Colors.black.withOpacity(0.1)
+      ..maskFilter = MaskFilter.blur(BlurStyle.normal, 4.0);
+    
+    context.canvas.drawRect(
+      rect.translate(2.0, 2.0),
+      shadowPaint,
+    );
+  }
+}
+
+// 使用示例
+CustomPainterWidget(
+  borderColor: Colors.red,
+  child: Container(
+    width: 200,
+    height: 100,
+    color: Colors.yellow,
+    child: Center(child: Text('绘制测试')),
+  ),
+)</code></pre>"
+Flutter渲染管线：Compositing阶段的作用是什么？	"Compositing阶段将绘制层组合成单一的视觉呈现，通过批量处理图层来优化渲染性能。"
+Flutter渲染管线：Rasterization阶段如何工作？	"Rasterization阶段由Skia引擎将合成后的图层转换为屏幕上显示的实际像素。"
+Flutter渲染管线：GPU Rendering阶段的作用是什么？	"GPU Rendering阶段由GPU将光栅化后的内容渲染到设备屏幕上，完成整个渲染流程。"
+Flutter渲染管线：如何理解渲染管线的完整流程？	"<pre><code class=""language-dart"">// 完整渲染管线流程示例
+class RenderingPipelineExample extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    // 1. UI Widgets阶段：构建小部件树
+    return MaterialApp(
+      home: Scaffold(
+        appBar: AppBar(
+          title: Text('渲染管线示例'),
+          // 2. Element Tree阶段：创建对应的元素
+        ),
+        body: Container(
+          padding: EdgeInsets.all(16),
+          // 3. Render Tree阶段：构建渲染对象
+          child: Column(
+            children: [
+              // 4. Layout Phase：布局计算
+              Container(
+                width: double.infinity,
+                height: 100,
+                color: Colors.blue,
+                child: Center(
+                  child: Text(
+                    '布局阶段示例',
+                    style: TextStyle(color: Colors.white, fontSize: 18),
+                  ),
+                ),
+              ),
+              SizedBox(height: 16),
+              // 5. Painting Phase：绘制命令生成
+              CustomPaint(
+                painter: _ExamplePainter(),
+                child: Container(
+                  width: double.infinity,
+                  height: 100,
+                  child: Center(
+                    child: Text(
+                      '绘制阶段示例',
+                      style: TextStyle(color: Colors.white, fontSize: 18),
+                    ),
+                  ),
+                ),
+              ),
+              SizedBox(height: 16),
+              // 6. Compositing：图层合成
+              Stack(
+                children: [
+                  Container(
+                    width: double.infinity,
+                    height: 100,
+                    color: Colors.green,
+                  ),
+                  Positioned(
+                    top: 10,
+                    left: 10,
+                    child: Container(
+                      width: 80,
+                      height: 80,
+                      color: Colors.red.withOpacity(0.7),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ExamplePainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    // 7. Rasterization：光栅化绘制命令
+    final paint = Paint()
+      ..color = Colors.orange
+      ..style = PaintingStyle.fill;
+    
+    canvas.drawRect(Rect.fromLTWH(0, 0, size.width, size.height), paint);
+    
+    // 绘制渐变效果
+    final gradient = LinearGradient(
+      colors: [Colors.yellow, Colors.orange],
+    ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));
+    
+    final textPaint = Paint()..shader = gradient;
+    
+    // 8. GPU Rendering：最终GPU渲染
+    final textSpan = TextSpan(
+      text: '光栅化示例',
+      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+    );
+    
+    final textPainter = TextPainter(
+      text: textSpan,
+      textDirection: TextDirection.ltr,
+    );
+    
+    textPainter.layout();
+    textPainter.paint(
+      canvas, 
+      Offset(
+        (size.width - textPainter.width) / 2,
+        (size.height - textPainter.height) / 2,
+      ),
+    );
+  }
+  
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}</code></pre>"
+Flutter渲染管线的主要优势是什么？	"Flutter渲染管线的主要优势：<br>1. **高性能**：通过Skia引擎和GPU加速实现高效渲染<br>2. **声明式UI**：基于不可变Widget树的声明式编程模型<br>3. **跨平台一致性**：在不同平台上提供一致的渲染效果<br>4. **优化布局**：高效的布局计算和重绘优化<br>5. **图层合成**：智能的图层合成和批量处理<br>6. **热重载支持**：支持快速开发迭代的热重载功能"

@@ -1,0 +1,48 @@
+#separator:tab
+#html:true
+Flutter中什么是单例类的核心概念？	"单例类在整个应用程序中只能被实例化一次，目的是提供对一个共享对象的单一访问点，该实例可在应用任何地方被访问。"
+Flutter中实现单例类的关键步骤有哪些？	"实现关键步骤包括：定义私有构造函数（如_internal()）、创建静态实例字段来保存唯一实例、提供工厂构造函数返回这个唯一实例。"
+Flutter中如何完整实现一个单例类？	"<pre><code class=""language-dart"">class MySingleton {
+  // 静态实例字段：在类加载时创建唯一实例
+  static final MySingleton _singleton = MySingleton._internal();
+  
+  // 工厂构造函数：返回已存在的实例
+  factory MySingleton() => _singleton;
+  
+  // 私有构造函数：只能被类内部访问
+  MySingleton._internal();
+  
+  // 可像普通类一样添加方法
+  void doSomething() => print('单例方法执行');
+}</code></pre>"
+Flutter中单例类的关键代码点是什么？	"<pre><code class=""language-dart"">class AppConfig {
+  // 关键点1：静态final字段保存唯一实例
+  static final AppConfig _instance = AppConfig._internal();
+  
+  // 关键点2：工厂构造函数返回实例
+  factory AppConfig() => _instance;
+  
+  // 关键点3：私有构造函数
+  AppConfig._internal();
+  
+  String apiUrl = 'https://api.example.com';
+  
+  // 关键点4：添加业务方法
+  void configure(String url) => apiUrl = url;
+}</code></pre>"
+Flutter中如何使用单例类？	"<pre><code class=""language-dart"">void main() {
+  // 获取实例：通过调用工厂构造函数
+  MySingleton singleton1 = MySingleton();
+  MySingleton singleton2 = MySingleton();
+  
+  // 单例特性验证：两个引用指向同一实例
+  print(identical(singleton1, singleton2)); // 输出：true
+  
+  // 使用单例方法
+  singleton1.doSomething(); // 输出：单例方法执行
+  
+  // 后续调用都返回同一实例
+  MySingleton singleton3 = MySingleton();
+  print(identical(singleton1, singleton3)); // 输出：true
+}</code></pre>"
+Flutter中单例类的特性有哪些？	"单例特性：后续所有对构造函数的调用，都会返回第一次创建的那个现有实例，而不会创建新对象。"

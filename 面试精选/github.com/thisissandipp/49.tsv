@@ -1,0 +1,51 @@
+#separator:tab
+#html:true
+Flutter中什么是核心测试过程？	"测试Flutter应用涉及编写和运行不同类型的测试，目的是验证应用的行为和功能。"
+Flutter中主要有哪些测试类型？	"主要测试类型包括：单元测试（针对单个函数、方法或类的独立测试）和集成测试（测试整个应用或多个模块的交互）。"
+Flutter中如何使用flutter_test包编写单元测试？	"<pre><code class=""language-dart"">import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  // 使用test函数定义测试用例
+  test('字符串反转测试', () {
+    String reverse(String input) => input.split('').reversed.join('');
+    
+    // 使用expect函数断言预期行为
+    expect(reverse('hello'), equals('olleh'));
+  });
+}</code></pre>"
+Flutter中如何使用expect函数进行断言验证？	"<pre><code class=""language-dart"">import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  test('数值计算测试', () {
+    int add(int a, int b) => a + b;
+    
+    // 多种expect断言方式
+    expect(add(2, 3), equals(5));
+    expect(add(0, 0), isZero);
+    expect(add(-1, 1), isNot(negative));
+    expect(add(10, 20), greaterThan(25));
+  });
+}</code></pre>"
+Flutter中如何进行Widget组件测试？	"<pre><code class=""language-dart"">import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  testWidgets('按钮组件测试', (WidgetTester tester) async {
+    // 构建测试组件
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: ElevatedButton(
+          onPressed: () {},
+          child: Text('点击我'),
+        ),
+      ),
+    ));
+    
+    // 验证组件存在
+    expect(find.text('点击我'), findsOneWidget);
+    expect(find.byType(ElevatedButton), findsOneWidget);
+  });
+}</code></pre>"
+Flutter中测试方法有哪些分类？	"测试方法分为手动测试（在不同设备和平台上进行实测）和自动化测试（通过CI/CD管道在代码提交后自动运行测试）。"
+Flutter中有哪些重要的测试工具？	"重要测试工具包括：代码覆盖率工具（衡量测试覆盖的代码量）、性能测试工具（评估应用在不同条件下的性能表现）和无障碍测试工具（确保应用对残障用户的可访问性）。"
+Flutter中测试的核心目标是什么？	"测试的核心目标是尽早发现问题，保证应用质量，确保应用满足用户需求和高质量标准。"

@@ -1,0 +1,83 @@
+#separator:tab
+#html:true
+Dart中AnimatedBuilder小部件的定义是什么？	"AnimatedBuilder是一个用于构建复杂动画的小部件。"
+Dart中AnimatedBuilder的核心目的是什么？	"将动画逻辑与小部件树/UI构建逻辑分离开来，以提高代码的可读性和可维护性。"
+Dart中AnimatedBuilder的工作机制是什么？	"它提供一个builder函数，该函数返回一个小部件树，并接收一个动画对象，该对象可用于驱动小部件树中各组件的属性变化。"
+Dart中AnimatedBuilder的关键参数有哪些？	"<br>1. animation：接收动画对象<br>2. builder：构建小部件树的函数"
+Dart中如何使用AnimationController创建动画控制器？	"<pre><code class=""language-dart"">late AnimationController _controller;
+
+@override
+void initState() {
+  super.initState();
+  _controller = AnimationController(
+    duration: Duration(seconds: 2),
+    vsync: this,
+  );
+}</code></pre>"
+Dart中如何使用Tween定义动画变化范围？	"<pre><code class=""language-dart"">late Animation<double> _animation;
+
+@override
+void initState() {
+  super.initState();
+  _animation = Tween<double>(
+    begin: 0.0,
+    end: 1.0,
+  ).animate(_controller);
+}</code></pre>"
+Dart中AnimatedBuilder的基本使用示例是什么？	"<pre><code class=""language-dart"">AnimatedBuilder(
+  animation: _animation,
+  builder: (context, child) {
+    return Opacity(
+      opacity: _animation.value,
+      child: Container(
+        width: 100,
+        height: 100,
+        color: Colors.blue,
+      ),
+    );
+  },
+)</code></pre>"
+Dart中AnimatedBuilder如何实现动画逻辑与UI构建的分离？	"<br>1. AnimatedBuilder负责监听动画值变化并重建UI<br>2. AnimationController负责管理动画逻辑<br>3. 二者职责分离，提高代码可维护性"
+Dart中AnimatedBuilder的完整示例代码是什么？	"<pre><code class=""language-dart"">class MyWidget extends StatefulWidget {
+  @override
+  _MyWidgetState createState() => _MyWidgetState();
+}
+
+class _MyWidgetState extends State<MyWidget> with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  late Animation<double> _animation;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      duration: Duration(seconds: 2),
+      vsync: this,
+    );
+    _animation = Tween<double>(begin: 0.0, end: 1.0).animate(_controller);
+    _controller.repeat(reverse: true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _animation,
+      builder: (context, child) {
+        return Opacity(
+          opacity: _animation.value,
+          child: Container(
+            width: 100,
+            height: 100,
+            color: Colors.blue,
+          ),
+        );
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+}</code></pre>"

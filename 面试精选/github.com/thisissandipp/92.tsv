@@ -1,0 +1,259 @@
+#separator:tab
+#html:true
+Flutter Stream：什么是Stream的核心定义？	"Stream是一种异步数据序列，用于处理随着时间推移而发出的数据事件。"
+Flutter Stream：Stream的两种主要类型是什么？	"Stream有两种主要类型：单订阅流(Single Subscription Stream)和广播流(Broadcast Stream)。"
+Flutter Stream：单订阅流的特点和适用场景是什么？	"单订阅流只允许一个监听器在其整个生命周期内进行订阅，适用于顺序数据处理，如处理事件或用户输入，典型用例包括按钮点击事件、网络请求。"
+Flutter Stream：广播流的特点和适用场景是什么？	"广播流允许多个监听器同时订阅，适用于需要将同一份数据共享给多个监听器的场景，典型用例包括共享事件，如全局通知系统。"
+Flutter Stream：如何创建和使用单订阅流？	"<pre><code class=""language-dart"">import 'dart:async';
+
+void main() {
+  // 创建单订阅流
+  final streamController = StreamController<int>();
+  final stream = streamController.stream;
+  
+  // 监听流数据（只能有一个监听器）
+  final subscription = stream.listen((data) {
+    print('收到数据: $data');
+  });
+  
+  // 添加数据到流
+  streamController.add(1);
+  streamController.add(2);
+  streamController.add(3);
+  
+  // 关闭流
+  Future.delayed(Duration(seconds: 1), () {
+    streamController.close();
+    subscription.cancel();
+  });
+}
+
+// 异步生成器创建单订阅流
+Stream<int> createCountStream(int count) async* {
+  for (int i = 1; i <= count; i++) {
+    await Future.delayed(Duration(milliseconds: 500));
+    yield i; // 产生数据
+  }
+}
+
+void useAsyncGenerator() async {
+  final stream = createCountStream(5);
+  
+  await for (final number in stream) {
+    print('异步生成器: $number');
+  }
+}</code></pre>"
+Flutter Stream：如何创建和使用广播流？	"<pre><code class=""language-dart"">import 'dart:async';
+
+void main() {
+  // 创建广播流
+  final broadcastController = StreamController<int>.broadcast();
+  final broadcastStream = broadcastController.stream;
+  
+  // 第一个监听器
+  final subscription1 = broadcastStream.listen((data) {
+    print('监听器1收到: $data');
+  });
+  
+  // 第二个监听器（允许多个）
+  final subscription2 = broadcastStream.listen((data) {
+    print('监听器2收到: $data');
+  });
+  
+  // 添加数据到流（所有监听器都会收到）
+  broadcastController.add(10);
+  broadcastController.add(20);
+  broadcastController.add(30);
+  
+  // 关闭流
+  Future.delayed(Duration(seconds: 1), () {
+    broadcastController.close();
+    subscription1.cancel();
+    subscription2.cancel();
+  });
+}
+
+// 将单订阅流转为广播流
+void convertToBroadcast() {
+  final singleController = StreamController<int>();
+  final singleStream = singleController.stream;
+  
+  // 转换为广播流
+  final broadcastStream = singleStream.asBroadcastStream();
+  
+  // 现在可以添加多个监听器
+  broadcastStream.listen((data) => print('监听器A: $data'));
+  broadcastStream.listen((data) => print('监听器B: $data'));
+  
+  singleController.add(100);
+  singleController.add(200);
+  singleController.close();
+}</code></pre>"
+Flutter Stream：单订阅流和广播流的核心区别是什么？	"单订阅流和广播流的核心区别：<br>1. **监听器数量**：单订阅流只允许一个，广播流允许多个<br>2. **数据消费方式**：单订阅流的数据通常是为单个消费者顺序准备的，而广播流的数据是向所有消费者广播的<br>3. **使用场景**：单订阅流适合顺序数据处理，广播流适合共享数据场景"
+Flutter Stream：如何在Flutter中使用StreamBuilder？	"<pre><code class=""language-dart"">import 'package:flutter/material.dart';
+import 'dart:async';
+
+class StreamBuilderExample extends StatefulWidget {
+  @override
+  _StreamBuilderExampleState createState() => _StreamBuilderExampleState();
+}
+
+class _StreamBuilderExampleState extends State<StreamBuilderExample> {
+  final StreamController<String> _controller = StreamController<String>();
+  
+  @override
+  void initState() {
+    super.initState();
+    
+    // 模拟数据流
+    int count = 0;
+    Timer.periodic(Duration(seconds: 1), (timer) {
+      _controller.add('数据项 ${++count}');
+      if (count >= 10) {
+        timer.cancel();
+        _controller.close();
+      }
+    });
+  }
+  
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text('StreamBuilder示例')),
+      body: StreamBuilder<String>(
+        stream: _controller.stream,
+        builder: (context, snapshot) {
+          if (snapshot.hasError) {
+            return Center(child: Text('错误: ${snapshot.error}'));
+          }
+          
+          switch (snapshot.connectionState) {
+            case ConnectionState.none:
+              return Center(child: Text('未连接流'));
+            case ConnectionState.waiting:
+              return Center(child: CircularProgressIndicator());
+            case ConnectionState.active:
+              return Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text('当前数据:', style: TextStyle(fontSize: 18)),
+                    Text(snapshot.data ?? '无数据', 
+                         style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+                  ],
+                ),
+              );
+            case ConnectionState.done:
+              return Center(child: Text('流已完成'));
+          }
+        },
+      ),
+    );
+  }
+  
+  @override
+  void dispose() {
+    _controller.close();
+    super.dispose();
+  }
+}</code></pre>"
+Flutter Stream：如何处理流的错误和完成事件？	"<pre><code class=""language-dart"">import 'dart:async';
+
+void handleStreamEvents() {
+  final controller = StreamController<int>();
+  final stream = controller.stream;
+  
+  // 监听流事件
+  final subscription = stream.listen(
+    (data) {
+      print('收到数据: $data');
+    },
+    onError: (error) {
+      print('发生错误: $error');
+    },
+    onDone: () {
+      print('流已完成');
+    },
+    cancelOnError: false, // 错误时不自动取消
+  );
+  
+  // 添加数据
+  controller.add(1);
+  controller.add(2);
+  
+  // 添加错误
+  controller.addError('模拟错误');
+  
+  // 继续添加数据（因为cancelOnError: false）
+  controller.add(3);
+  
+  // 完成流
+  controller.close();
+}
+
+// 使用try-catch处理流错误
+void handleStreamWithTryCatch() async {
+  final stream = Stream<int>.fromIterable([1, 2, 3])
+      .asyncMap((i) => i == 2 ? throw '错误' : Future.value(i));
+  
+  try {
+    await for (final data in stream) {
+      print('处理数据: $data');
+    }
+  } catch (e) {
+    print('捕获错误: $e');
+  }
+}</code></pre>"
+Flutter Stream：如何对流进行转换和过滤操作？	"<pre><code class=""language-dart"">import 'dart:async';
+
+void streamTransformations() {
+  final controller = StreamController<int>();
+  final stream = controller.stream;
+  
+  // 转换操作
+  final doubledStream = stream.map((number) => number * 2);
+  final stringStream = stream.map((number) => '数字: $number');
+  
+  // 过滤操作
+  final evenStream = stream.where((number) => number % 2 == 0);
+  final greaterThan5 = stream.where((number) => number > 5);
+  
+  // 组合操作
+  final complexStream = stream
+      .where((n) => n > 0)           // 过滤正数
+      .map((n) => n * 3)             // 乘以3
+      .map((n) => '结果: $n')         // 转为字符串
+      .take(5);                      // 只取前5个
+  
+  // 监听转换后的流
+  complexStream.listen(print);
+  
+  // 添加数据
+  for (int i = 1; i <= 10; i++) {
+    controller.add(i);
+  }
+  
+  controller.close();
+}
+
+// 使用async*创建复杂流
+Stream<String> createUserStream(List<String> users) async* {
+  for (final user in users) {
+    await Future.delayed(Duration(milliseconds: 200));
+    
+    // 过滤和转换
+    if (user.isNotEmpty) {
+      yield '用户: ${user.toUpperCase()}';
+    }
+  }
+}
+
+void useComplexStream() async {
+  final users = ['alice', 'bob', '', 'charlie', 'diana'];
+  final userStream = createUserStream(users);
+  
+  await for (final user in userStream) {
+    print(user);
+  }
+}</code></pre>"
+Flutter Stream的主要优势是什么？	"Flutter Stream的主要优势：<br>1. **异步处理**：高效处理随时间推移的数据事件<br>2. **响应式编程**：支持响应式数据流处理模式<br>3. **类型安全**：提供类型安全的异步数据序列<br>4. **灵活监听**：支持多种监听和订阅方式<br>5. **错误处理**：内置完善的错误处理机制<br>6. **操作丰富**：提供丰富的转换、过滤和组合操作"

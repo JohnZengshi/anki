@@ -1,0 +1,56 @@
+#separator:tab
+#html:true
+Dart中AnimatedSwitcher小部件的定义是什么？	"AnimatedSwitcher是一个用于在两个或多个小部件之间创建动画过渡效果的小部件。"
+Dart中AnimatedSwitcher的核心目的是什么？	"提供一种简单易用的方法来动画化小部件树中的变化。"
+Dart中AnimatedSwitcher的工作机制是什么？	"当指定一个新的子部件时，AnimatedSwitcher会使用一个可定制的动画，在旧部件和新部件之间创建平滑的过渡动画。"
+Dart中AnimatedSwitcher的主要可定制属性有哪些？	"<br>1. duration：动画的持续时间<br>2. switchInCurve / switchOutCurve：动画的曲线（如缓动效果）<br>3. transitionBuilder：完全自定义过渡动画的构建方式<br>4. layoutBuilder：自定义子部件的布局方式"
+Dart中AnimatedSwitcher的常见应用场景有哪些？	"<br>1. 响应用户输入：切换显示不同的部件（如播放/暂停按钮图标切换）<br>2. 动态列表：为列表项的添加或删除添加动画效果<br>3. 页面/屏幕切换：在应用的多页面或多视图之间创建平滑的过渡效果"
+Dart中AnimatedSwitcher的核心优势是什么？	"通过封装复杂的动画逻辑，极大地简化了为部件切换添加动画的过程。"
+Dart中AnimatedSwitcher的基本使用示例是什么？	"<pre><code class=""language-dart"">bool _isPlaying = false;
+
+@override
+Widget build(BuildContext context) {
+  return AnimatedSwitcher(
+    duration: Duration(milliseconds: 300),
+    child: _isPlaying 
+      ? Icon(Icons.pause, key: ValueKey('pause'))
+      : Icon(Icons.play_arrow, key: ValueKey('play')),
+  );
+}</code></pre>"
+Dart中如何使用AnimatedSwitcher的transitionBuilder自定义动画？	"<pre><code class=""language-dart"">AnimatedSwitcher(
+  duration: Duration(milliseconds: 500),
+  transitionBuilder: (child, animation) {
+    return ScaleTransition(
+      scale: animation,
+      child: child,
+    );
+  },
+  child: _currentWidget,
+)</code></pre>"
+Dart中AnimatedSwitcher的完整示例代码是什么？	"<pre><code class=""language-dart"">class PlayPauseButton extends StatefulWidget {
+  @override
+  _PlayPauseButtonState createState() => _PlayPauseButtonState();
+}
+
+class _PlayPauseButtonState extends State<PlayPauseButton> {
+  bool _isPlaying = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () {
+        setState(() {
+          _isPlaying = !_isPlaying;
+        });
+      },
+      child: AnimatedSwitcher(
+        duration: Duration(milliseconds: 300),
+        switchInCurve: Curves.easeIn,
+        switchOutCurve: Curves.easeOut,
+        child: _isPlaying 
+          ? Icon(Icons.pause, key: ValueKey('pause'), size: 48)
+          : Icon(Icons.play_arrow, key: ValueKey('play'), size: 48),
+      ),
+    );
+  }
+}</code></pre>"

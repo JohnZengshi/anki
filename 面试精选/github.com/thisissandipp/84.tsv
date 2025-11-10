@@ -1,0 +1,98 @@
+#separator:tab
+#html:true
+Flutter国际化：如何在pubspec.yaml中添加依赖？	"<pre><code class=""language-yaml"">dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations: # 添加国际化包依赖
+    sdk: flutter
+    
+flutter:
+  generate: true # 启用代码生成</code></pre>"
+Flutter国际化：如何配置MaterialApp的本地化代理？	"<pre><code class=""language-dart"">MaterialApp(
+  localizationsDelegates: [
+    GlobalMaterialLocalizations.delegate, // Material组件本地化
+    GlobalWidgetsLocalizations.delegate, // Widget方向本地化
+    GlobalCupertinoLocalizations.delegate, // iOS风格本地化
+    AppLocalizations.delegate, // 应用自定义本地化
+  ],
+  supportedLocales: [
+    Locale('en', ''), // 英语
+    Locale('es', ''), // 西班牙语
+    Locale('zh', 'CN'), // 简体中文
+  ],
+)</code></pre>"
+Flutter国际化：如何创建英语翻译资源文件？	"<pre><code class=""language-json"">// app_en.arb 文件内容
+{
+  ""title"": ""My App"",
+  ""welcome"": ""Welcome to my app!"",
+  ""login"": ""Login"",
+  ""logout"": ""Logout"",
+  ""@title"": {""description"": ""应用标题""},
+  ""@welcome"": {""description"": ""欢迎信息""}
+}</code></pre>"
+Flutter国际化：如何创建西班牙语翻译资源文件？	"<pre><code class=""language-json"">// app_es.arb 文件内容
+{
+  ""title"": ""Mi Aplicación"",
+  ""welcome"": ""¡Bienvenido a mi aplicación!"",
+  ""login"": ""Iniciar Sesión"",
+  ""logout"": ""Cerrar Sesión"",
+  ""@title"": {""description"": ""Título de la aplicación""}
+}</code></pre>"
+Flutter国际化：如何使用flutter gen-l10n命令生成代码？	"<pre><code class=""language-bash""># 在项目根目录执行
+flutter gen-l10n
+
+# 生成的文件位于：
+# lib/generated/app_localizations.dart
+# lib/generated/l10n.dart
+
+# 或者使用完整命令
+flutter gen-l10n --arb-dir=lib/l10n --template-arb-file=app_en.arb</code></pre>"
+Flutter国际化：如何在代码中使用生成的翻译？	"<pre><code class=""language-dart"">// 在Widget中使用翻译
+Text(AppLocalizations.of(context)!.title), // 获取标题
+Text(AppLocalizations.of(context)!.welcome), // 获取欢迎信息
+
+// 在方法中使用
+void showWelcomeMessage() {
+  final message = AppLocalizations.of(context)!.welcome;
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(content: Text(message))
+  );
+}</code></pre>"
+Flutter国际化：如何实现动态语言切换？	"<pre><code class=""language-dart"">class LanguageProvider with ChangeNotifier {
+  Locale _locale = Locale('en', '');
+  
+  Locale get locale => _locale;
+  
+  void setLocale(Locale newLocale) {
+    _locale = newLocale;
+    notifyListeners(); // 通知监听器更新
+  }
+}
+
+// 在MaterialApp中使用
+MaterialApp(
+  locale: Provider.of<LanguageProvider>(context).locale,
+  // ... 其他配置
+)</code></pre>"
+Flutter国际化：如何处理复数形式的翻译？	"<pre><code class=""language-json"">// 在.arb文件中定义复数
+{
+  ""itemsCount"": ""{count, plural, =0{No items} =1{1 item} other{{count} items}}"",
+  ""@itemsCount"": {""description"": ""项目数量显示""}
+}
+
+// 在Dart代码中使用
+Text(AppLocalizations.of(context)!.itemsCount(5)) // 显示 ""5 items""</code></pre>"
+Flutter国际化：如何测试不同语言环境？	"<pre><code class=""language-dart"">// 在测试中模拟不同语言环境
+testWidgets('测试中文显示', (WidgetTester tester) async {
+  await tester.pumpWidget(
+    MaterialApp(
+      locale: Locale('zh', 'CN'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: MyHomePage(),
+    ),
+  );
+  
+  expect(find.text('我的应用'), findsOneWidget);
+});</code></pre>"
+Flutter国际化的主要优势是什么？	"Flutter国际化的主要优势：<br>1. **统一管理**：所有翻译资源集中管理，便于维护<br>2. **类型安全**：生成的Dart代码提供类型安全的翻译访问<br>3. **自动生成**：通过flutter gen-l10n自动生成本地化类<br>4. **复数支持**：内置支持复数形式的智能翻译<br>5. **热重载友好**：修改.arb文件后可以热重载查看效果<br>6. **平台适配**：自动适配Material和Cupertino组件的本地化"

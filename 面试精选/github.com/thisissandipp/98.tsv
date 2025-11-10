@@ -1,0 +1,20 @@
+#separator:tab
+#html:true
+JIT和AOT：核心定义是什么？	"JIT代表Just-in-Time（即时编译），AOT代表Ahead-of-Time（预先编译）。"
+JIT和AOT：编译时机与用途有何不同？	"JIT在程序运行时进行编译，主要用于开发阶段（如支持Flutter热重载）；AOT在程序运行前（构建期间）进行编译，主要用于生产环境以生成高性能应用。"
+JIT和AOT：性能方面有何差异？	"JIT性能相对较慢（因编译在运行时进行）；AOT更快（代码已预先编译为机器码）。"
+JIT和AOT：二进制文件大小对比？	"JIT生成的二进制文件较小；AOT生成的二进制文件较大但经过优化。"
+JIT和AOT：错误发现时机有何不同？	"JIT错误在运行时才被发现；AOT错误在编译时就能被发现。"
+JIT和AOT：在Flutter开发模式中的应用？	"Debug模式使用JIT编译，以支持快速的开发周期和热重载。"
+JIT和AOT：在Flutter生产模式中的应用？	"Release模式使用AOT编译，以优化应用的启动速度和运行性能。"
+JIT和AOT：主要优势对比？	"JIT优势：快速开发迭代、热重载支持；AOT优势：高性能、快速启动、生产环境优化。"
+JIT和AOT：适用场景总结？	"JIT适用于开发调试阶段；AOT适用于生产发布阶段。"
+JIT和AOT：Flutter构建命令示例？	"<pre><code class=""language-bash""># Debug模式（JIT编译）
+flutter run --debug
+
+# Release模式（AOT编译）
+flutter build apk --release
+flutter build ios --release
+
+# Profile模式（性能分析）
+flutter run --profile</code></pre>"

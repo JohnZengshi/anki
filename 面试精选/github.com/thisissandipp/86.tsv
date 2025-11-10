@@ -1,0 +1,137 @@
+#separator:tab
+#html:true
+Flutter自定义动画曲线：什么是动画曲线(Curve)？	"动画曲线(Curve)定义了动画值随时间的变化速率，控制动画的加速、减速等行为模式，如匀速、先快后慢等效果。"
+Flutter自定义动画曲线：如何创建自定义曲线类？	"<pre><code class=""language-dart"">// 创建自定义动画曲线类
+class CustomCurve extends Curve {
+  @override
+  double transform(double t) {
+    // t是规整化时间(0.0到1.0)
+    // 返回值是规整化的动画进度
+    return t * t; // 示例：二次方曲线
+  }
+}</code></pre>"
+Flutter自定义动画曲线：如何重写transform方法？	"<pre><code class=""language-dart"">@override
+double transform(double t) {
+  // 在此处定义曲线行为
+  // 示例：缓入缓出二次方曲线
+  if (t < 0.5) {
+    return 2 * t * t; // 前半段加速
+  } else {
+    return -1 + (4 - 2 * t) * t; // 后半段减速
+  }
+}</code></pre>"
+Flutter自定义动画曲线：如何使用CurvedAnimation应用自定义曲线？	"<pre><code class=""language-dart"">// 使用自定义曲线
+final animation = CurvedAnimation(
+  parent: controller, // 动画控制器
+  curve: CustomCurve(), // 自定义曲线
+);
+
+// 在动画构建器中使用
+AnimatedBuilder(
+  animation: animation,
+  builder: (context, child) {
+    return Transform.translate(
+      offset: Offset(animation.value * 100, 0),
+      child: child,
+    );
+  },
+)</code></pre>"
+Flutter自定义动画曲线：如何实现二次方缓动入出(Ease-in-out quadratic)曲线？	"<pre><code class=""language-dart"">class QuadraticEaseInOutCurve extends Curve {
+  @override
+  double transform(double t) {
+    // 二次方缓动入出曲线
+    if (t < 0.5) {
+      return 2 * t * t; // 缓入阶段
+    } else {
+      return -1 + (4 - 2 * t) * t; // 缓出阶段
+    }
+  }
+}
+
+// 使用示例
+CurvedAnimation(
+  parent: controller,
+  curve: QuadraticEaseInOutCurve(),
+)</code></pre>"
+Flutter自定义动画曲线：如何实现弹性(Elastic)曲线效果？	"<pre><code class=""language-dart"">class ElasticCurve extends Curve {
+  final double period;
+  
+  ElasticCurve({this.period = 0.4});
+  
+  @override
+  double transform(double t) {
+    // 弹性曲线效果
+    final s = period / 4;
+    return pow(2, -10 * t) * sin((t - s) * (2 * pi) / period) + 1;
+  }
+}</code></pre>"
+Flutter自定义动画曲线：如何实现反弹(Bounce)曲线效果？	"<pre><code class=""language-dart"">class BounceCurve extends Curve {
+  @override
+  double transform(double t) {
+    // 反弹曲线效果
+    if (t < 1 / 2.75) {
+      return 7.5625 * t * t;
+    } else if (t < 2 / 2.75) {
+      t -= 1.5 / 2.75;
+      return 7.5625 * t * t + 0.75;
+    } else if (t < 2.5 / 2.75) {
+      t -= 2.25 / 2.75;
+      return 7.5625 * t * t + 0.9375;
+    } else {
+      t -= 2.625 / 2.75;
+      return 7.5625 * t * t + 0.984375;
+    }
+  }
+}</code></pre>"
+Flutter自定义动画曲线：如何组合使用多个预定义曲线？	"<pre><code class=""language-dart"">// 组合使用多个曲线
+CurvedAnimation(
+  parent: controller,
+  curve: Curves.easeInOut, // 主曲线
+  reverseCurve: Curves.bounceOut, // 反向动画曲线
+)
+
+// 或者使用Interval分段曲线
+CurvedAnimation(
+  parent: controller,
+  curve: Interval(0.0, 0.5, curve: Curves.easeIn), // 前半段
+)</code></pre>"
+Flutter自定义动画曲线：如何在动画控制器中使用自定义曲线？	"<pre><code class=""language-dart"">class MyAnimationWidget extends StatefulWidget {
+  @override
+  _MyAnimationWidgetState createState() => _MyAnimationWidgetState();
+}
+
+class _MyAnimationWidgetState extends State<MyAnimationWidget> 
+    with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  late Animation<double> _animation;
+  
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      duration: Duration(seconds: 2),
+      vsync: this,
+    );
+    
+    _animation = CurvedAnimation(
+      parent: _controller,
+  curve: CustomCurve(), // 使用自定义曲线
+    );
+    
+    _controller.forward(); // 启动动画
+  }
+  
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _animation,
+      builder: (context, child) {
+        return Transform.scale(
+          scale: _animation.value,
+          child: Container(width: 100, height: 100, color: Colors.blue),
+        );
+      },
+    );
+  }
+}</code></pre>"
+Flutter自定义动画曲线的主要优势是什么？	"Flutter自定义动画曲线的主要优势：<br>1. **高度定制**：可以完全控制动画的加速/减速行为<br>2. **数学精确**：通过数学公式精确定义动画曲线<br>3. **性能优化**：使用Flutter高效的动画系统<br>4. **创意表达**：支持实现各种复杂的动画效果<br>5. **可重用性**：可以创建可重用的曲线组件<br>6. **平滑体验**：提供更自然流畅的动画体验"

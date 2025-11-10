@@ -1,0 +1,86 @@
+#separator:tab
+#html:true
+什么是Flutter中的异常处理？它的主要用途是什么？	"Flutter中的异常处理是一种在运行时捕获和处理错误的机制。异常处理的主要用途包括：<br>1. **防止应用崩溃**：捕获可能导致应用崩溃的运行时错误<br>2. **提供更好的用户体验**：在发生错误时显示友好的错误信息<br>3. **辅助调试**：记录详细的错误信息以便开发者排查问题<br>4. **实现错误恢复策略**：如重试操作、降级处理等"
+Flutter中异常处理的基本语法是什么？请给出示例代码	"<pre><code class=""language-dart"">// 基本异常处理语法
+try {
+  // 可能抛出异常的代码
+} on Exception catch (e) {
+  // 捕获异常时执行的代码
+  print(""Caught exception: $e"");
+}</code></pre>"
+Flutter中有哪些常见的异常处理策略？	"Flutter中常见的异常处理策略包括：<br>1. **日志记录(Logging)**：记录异常详情以帮助调试和故障排除，可以使用print函数或专业日志库<br>2. **显示错误信息**：向用户显示错误提示，如使用SnackBar或导航到错误页面<br>3. **重试操作**：对于临时性错误，尝试重新执行操作，如网络请求超时后重试<br>4. **处理特定异常**：使用多个catch块处理不同类型的异常，根据异常类型采取不同的处理方式"  
+Flutter中如何处理特定类型的异常？请给出示例	"<pre><code class=""language-dart"">// 处理特定类型异常的示例
+try {
+  // 可能抛出异常的代码
+} on SocketException catch (e) {
+  // 捕获SocketException时执行的代码
+  print(""Caught SocketException: $e"");
+  // 重试操作
+} on FormatException catch (e) {
+  // 捕获FormatException时执行的代码
+  print(""Caught FormatException: $e"");
+  // 向用户显示错误信息
+} catch (e) {
+  // 捕获其他任何类型异常时执行的代码
+  print(""Caught exception: $e"");
+  // 记录异常以便调试
+}</code></pre>"
+Flutter中的try-catch-finally块如何使用？	"<pre><code class=""language-dart"">// try-catch-finally的使用
+try {
+  // 可能抛出异常的代码
+  print(""执行可能出错的操作"");
+} catch (e) {
+  // 捕获异常
+  print(""捕获到异常: $e"");
+} finally {
+  // 无论是否发生异常都会执行的代码
+  print(""清理资源或执行必要的后续操作"");
+}</code></pre>
+
+finally块的作用是确保无论try块中的代码是否抛出异常，某些必要的清理操作都会执行，如关闭文件、释放资源等。"
+Flutter中如何实现自定义异常？	"<pre><code class=""language-dart"">// 定义自定义异常类
+class NetworkException implements Exception {
+  final String message;
+  final int? errorCode;
+  
+  NetworkException(this.message, [this.errorCode]);
+  
+  @override
+  String toString() => errorCode != null
+      ? 'NetworkException: $message (Error Code: $errorCode)'
+      : 'NetworkException: $message';
+}
+
+// 使用自定义异常
+try {
+  // 模拟网络请求失败
+  bool requestFailed = true;
+  if (requestFailed) {
+    throw NetworkException(""网络连接失败"", 408);
+  }
+} on NetworkException catch (e) {
+  print(""捕获到自定义网络异常: $e"");
+  // 处理自定义异常
+}</code></pre>"
+Flutter中如何全局处理异常？	"<pre><code class=""language-dart"">// 在main函数中设置全局异常处理器
+void main() {
+  // 捕获Flutter框架级别的异常
+  FlutterError.onError = (FlutterErrorDetails details) {
+    // 记录错误信息
+    print(""Flutter框架异常: ${details.exception}"");
+    print(""异常堆栈: ${details.stack}"");
+    
+    // 在开发环境中显示错误，生产环境中可以发送到错误追踪服务
+    FlutterError.dumpErrorToConsole(details);
+  };
+  
+  // 捕获非Flutter框架异常（如异步错误）
+  runZonedGuarded(() {
+    runApp(MyApp());
+  }, (Object error, StackTrace stackTrace) {
+    print(""全局异常捕获: $error"");
+    print(""堆栈跟踪: $stackTrace"");
+    // 可以将错误发送到错误监控服务
+  });
+}</code></pre>"
+Flutter中异常处理的最佳实践有哪些？	"Flutter中异常处理的最佳实践：<br>1. **具体异常优先**：先捕获特定类型的异常，再捕获一般异常<br>2. **提供有用的错误信息**：向用户显示友好且有用的错误消息<br>3. **记录详细日志**：记录详细的异常信息和上下文，便于调试<br>4. **避免空catch块**：至少记录错误，不要完全忽略异常<br>5. **合理使用finally**：确保资源释放和清理操作总是执行<br>6. **实现错误恢复策略**：对于可恢复的错误提供重试机制<br>7. **区分开发和生产环境**：在生产环境中隐藏技术细节，在开发环境中提供详细信息<br>8. **使用异常监控工具**：考虑集成Crashlytics等错误监控服务"

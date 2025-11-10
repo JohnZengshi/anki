@@ -1,0 +1,129 @@
+#separator:tab
+#html:true
+Dart中状态管理的核心定义是什么？	"状态管理指的是对Flutter应用中小部件的状态和属性进行管理。"
+Dart中状态管理的主要目的是什么？	"是创建能够响应用户输入和数据变化的动态交互式用户界面的基础。"
+Dart中无状态小部件(StatelessWidget)的特点是什么？	"属性在其生命周期内不发生变化的小部件。"
+Dart中有状态小部件(StatefulWidget)的特点是什么？	"属性可以随时间改变的小部件。状态管理的核心就是管理这类小部件的状态。"
+Dart中StatefulWidget与State类的基本使用方式是什么？	"<pre><code class=""language-dart"">class CounterWidget extends StatefulWidget {
+  @override
+  _CounterWidgetState createState() => _CounterWidgetState();
+}
+
+class _CounterWidgetState extends State<CounterWidget> {
+  int _counter = 0;
+
+  void _incrementCounter() {
+    setState(() {
+      _counter++;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Text('Counter: $_counter'),
+        ElevatedButton(
+          onPressed: _incrementCounter,
+          child: Text('Increment'),
+        ),
+      ],
+    );
+  }
+}</code></pre>"
+Dart中InheritedWidget的基本作用是什么？	"Flutter框架内置的、用于在小部件树中自上而下共享数据的类。"
+Dart中Provider状态管理库的基本使用示例是什么？	"<pre><code class=""language-dart"">// 定义数据模型
+class CounterModel extends ChangeNotifier {
+  int _count = 0;
+  
+  int get count => _count;
+  
+  void increment() {
+    _count++;
+    notifyListeners();
+  }
+}
+
+// 在Widget中使用
+class CounterPage extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Center(
+        child: Column(
+          children: [
+            Consumer<CounterModel>(
+              builder: (context, counter, child) {
+                return Text('Count: ${counter.count}');
+              },
+            ),
+            ElevatedButton(
+              onPressed: () {
+                Provider.of<CounterModel>(context, listen: false).increment();
+              },
+              child: Text('Increment'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}</code></pre>"
+Dart中BLoC模式的核心思想是什么？	"一种设计模式，旨在将业务逻辑层与表现层分离。通过使用Stream（流）来处理事件和状态变化，非常适合复杂应用的状态管理。"
+Dart中BLoC模式的基本实现示例是什么？	"<pre><code class=""language-dart"">// 定义事件
+abstract class CounterEvent {}
+class IncrementEvent extends CounterEvent {}
+
+// 定义BLoC
+class CounterBloc {
+  final _counterController = StreamController<int>();
+  final _eventController = StreamController<CounterEvent>();
+  
+  int _counter = 0;
+  
+  CounterBloc() {
+    _eventController.stream.listen(_handleEvent);
+  }
+  
+  Stream<int> get counterStream => _counterController.stream;
+  Sink<CounterEvent> get eventSink => _eventController.sink;
+  
+  void _handleEvent(CounterEvent event) {
+    if (event is IncrementEvent) {
+      _counter++;
+      _counterController.add(_counter);
+    }
+  }
+  
+  void dispose() {
+    _counterController.close();
+    _eventController.close();
+  }
+}
+
+// 在Widget中使用
+class CounterPage extends StatelessWidget {
+  final CounterBloc bloc = CounterBloc();
+  
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Center(
+        child: StreamBuilder<int>(
+          stream: bloc.counterStream,
+          builder: (context, snapshot) {
+            return Column(
+              children: [
+                Text('Count: ${snapshot.data ?? 0}'),
+                ElevatedButton(
+                  onPressed: () => bloc.eventSink.add(IncrementEvent()),
+                  child: Text('Increment'),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}</code></pre>"

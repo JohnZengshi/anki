@@ -1,0 +1,164 @@
+#separator:tab
+#html:true
+Dart Isolate：什么是Isolate的核心定义？	"Isolate是Dart中一个独立的执行线程，每个Isolate拥有自己独立的内存空间和事件循环，不共享内存，用于执行并发任务避免阻塞主Isolate。"
+Dart Isolate：Isolate的主要用途是什么？	"Isolate的主要用途是执行并发任务，避免阻塞主Isolate，这对于保持Flutter应用UI的流畅响应至关重要。"
+Dart Isolate：Isolate间如何进行通信？	"Isolate间通过消息传递进行通信，使用SendPort（发送端口）和ReceivePort（接收端口）作为核心组件。"
+Dart Isolate：Isolate通信的基本流程是什么？	"<pre><code class=""language-dart"">// Isolate通信基本流程
+// 1. 主Isolate创建ReceivePort接收消息
+// 2. 创建新Isolate并传递主Isolate的SendPort
+// 3. 新Isolate通过接收到的SendPort发送消息
+// 4. 主Isolate在ReceivePort上监听并接收消息</code></pre>"
+Dart Isolate：如何创建基本的Isolate通信？	"<pre><code class=""language-dart"">import 'dart:isolate';
+
+void main() async {
+  // 创建接收端口
+  final receivePort = ReceivePort();
+  
+  // 生成新Isolate
+  await Isolate.spawn(isolateFunction, receivePort.sendPort);
+  
+  // 监听消息
+  receivePort.listen((message) {
+    print('收到消息: $message');
+    receivePort.close(); // 关闭端口
+  });
+}
+
+void isolateFunction(SendPort sendPort) {
+  // 发送消息回主Isolate
+  sendPort.send('Hello from the isolate!');
+}</code></pre>"
+Dart Isolate：如何实现双向通信？	"<pre><code class=""language-dart"">import 'dart:isolate';
+
+void main() async {
+  final receivePort = ReceivePort();
+  
+  // 创建新Isolate并传递通信端口
+  await Isolate.spawn(twoWayIsolate, receivePort.sendPort);
+  
+  // 监听来自Isolate的消息
+  receivePort.listen((message) {
+    if (message is SendPort) {
+      // 收到Isolate的SendPort，可以发送消息
+      message.send('Hello from main!');
+    } else {
+      print('收到: $message');
+    }
+  });
+}
+
+void twoWayIsolate(SendPort mainSendPort) {
+  final isolateReceivePort = ReceivePort();
+  
+  // 发送自己的SendPort给主Isolate
+  mainSendPort.send(isolateReceivePort.sendPort);
+  
+  // 监听主Isolate的消息
+  isolateReceivePort.listen((message) {
+    print('Isolate收到: $message');
+    mainSendPort.send('Echo: $message'); // 回复消息
+  });
+}</code></pre>"
+Dart Isolate：如何传递复杂数据对象？	"<pre><code class=""language-dart"">import 'dart:isolate';
+
+class ComplexData {
+  final String name;
+  final int value;
+  final List<String> items;
+  
+  ComplexData(this.name, this.value, this.items);
+  
+  Map<String, dynamic> toJson() => {
+    'name': name,
+    'value': value,
+    'items': items,
+  };
+}
+
+void main() async {
+  final receivePort = ReceivePort();
+  
+  await Isolate.spawn(dataIsolate, receivePort.sendPort);
+  
+  receivePort.listen((message) {
+    if (message is Map<String, dynamic>) {
+      print('收到复杂数据: ${message['name']}, ${message['value']}');
+      print('项目列表: ${message['items']}');
+    }
+    receivePort.close();
+  });
+}
+
+void dataIsolate(SendPort sendPort) {
+  final data = ComplexData('测试数据', 42, ['项目1', '项目2', '项目3']);
+  sendPort.send(data.toJson()); // 发送JSON格式数据
+}</code></pre>"
+Dart Isolate：如何实现计算密集型任务？	"<pre><code class=""language-dart"">import 'dart:isolate';
+
+void main() async {
+  final receivePort = ReceivePort();
+  
+  print('开始计算任务...');
+  
+  await Isolate.spawn(heavyCalculation, receivePort.sendPort);
+  
+  receivePort.listen((message) {
+    if (message is int) {
+      print('计算结果: $message');
+    }
+    receivePort.close();
+  });
+}
+
+void heavyCalculation(SendPort sendPort) {
+  // 模拟计算密集型任务
+  int result = 0;
+  for (int i = 0; i < 100000000; i++) {
+    result += i % 100;
+  }
+  
+  sendPort.send(result);
+}</code></pre>"
+Dart Isolate：如何优雅地关闭Isolate？	"<pre><code class=""language-dart"">import 'dart:isolate';
+
+void main() async {
+  final receivePort = ReceivePort();
+  
+  // 创建Isolate并获取控制端口
+  final isolate = await Isolate.spawn(controlledIsolate, receivePort.sendPort);
+  
+  receivePort.listen((message) {
+    if (message == 'ready') {
+      print('Isolate准备就绪');
+      
+      // 发送关闭信号
+      receivePort.sendPort.send('shutdown');
+    } else if (message == 'shutdown_complete') {
+      print('Isolate已关闭');
+      receivePort.close();
+      isolate.kill(priority: Isolate.immediate); // 强制关闭
+    }
+  });
+}
+
+void controlledIsolate(SendPort mainSendPort) {
+  final isolateReceivePort = ReceivePort();
+  
+  // 发送准备信号
+  mainSendPort.send('ready');
+  
+  // 监听关闭信号
+  isolateReceivePort.listen((message) {
+    if (message == 'shutdown') {
+      print('Isolate收到关闭信号，清理资源...');
+      
+      // 清理工作
+      // ...
+      
+      // 发送关闭完成信号
+      mainSendPort.send('shutdown_complete');
+      isolateReceivePort.close();
+    }
+  });
+}</code></pre>"
+Dart Isolate的主要优势是什么？	"Dart Isolate的主要优势：<br>1. **内存隔离**：每个Isolate拥有独立内存，避免内存竞争<br>2. **并发执行**：支持真正的并发计算，不阻塞主线程<br>3. **UI流畅**：保持Flutter应用UI的流畅响应<br>4. **错误隔离**：一个Isolate崩溃不会影响其他Isolate<br>5. **消息安全**：通过消息传递通信，避免共享状态问题<br>6. **资源控制**：可以独立管理和关闭Isolate"
